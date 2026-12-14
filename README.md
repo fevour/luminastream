@@ -11,6 +11,26 @@ story, and see an **AI Insight** explaining why it matches your vibe. Behind the
 scenes, every hover, flip, trailer click, and mood pick is logged as a weighted
 signal that continuously re-ranks your shelves.
 
+## Tech Stack & Features
+
+**Tech stack**
+
+- **Backend:** Python 3.10+, FastAPI, Uvicorn, SQLAlchemy 2, SQLite, Pydantic
+- **ML:** Scikit-learn (`TfidfVectorizer` + cosine similarity), NumPy, pandas
+- **Optional AI:** Google Gemini via `google-genai`; TMDB sync via `httpx`
+- **Frontend:** Vanilla HTML5, CSS3, and ES6 modules — no Node.js or build step
+- **Data:** 137-title global catalog (Python seed + JSON enrichment/editorial files); SQLite database auto-created on startup
+
+**Core features**
+
+- **Adaptive recommendations:** five AI-curated shelves re-rank on every refresh from passive signals (hover, flip, trailer click, mood select) with a 14-day half-life decay
+- **Mood & platform discovery:** 12 AI mood categories, platform filter (All / Netflix / Disney+ / YouTube / Prime Video / Crunchyroll), vibe autosuggest, and **Surprise Me**
+- **Bright 3D card-flip UI:** daylight "Oxford Navy & Mint Cream" palette, dynamic ambient poster lighting, frosted glass surfaces, and carousel shelves
+- **AI Insight everywhere:** one-sentence "why this fits your vibe" on cards and in the hero — Gemini-written when `GEMINI_API_KEY` is set, deterministic similarity fallback otherwise
+- **Trailers & similarity drawer:** inline YouTube trailer modal (with YouTube fallback) and a "More Like This" drawer with the top 6 cosine-similar titles
+- **AI Brain popover:** live inferred genre/mood meters, signal count, and one-click **Reset AI Memory**
+- **Offline-first by design:** generated SVG posters for titles without verified artwork; both API keys are optional enhancements
+
 ## Quick Start
 
 ```bash
@@ -92,7 +112,8 @@ See [`AI_ARCHITECTURE.md`](AI_ARCHITECTURE.md) for the full specification.
 3. **Global Catalog & Optional Live Sync** (`backend/seed_data.py`, `backend/services/tmdb_sync.py`)
    137 pre-seeded titles (Hollywood, K-Dramas, anime, Indian cinema, European
    thrillers, motivational documentaries, YouTube originals) across Netflix,
-   Disney+, Prime Video, Crunchyroll, and YouTube. The catalog is fingerprinted:
+   Disney+, Prime Video, Crunchyroll, and YouTube (plus a few Apple TV+ and
+   SonyLIV titles). The catalog is fingerprinted:
    whenever the seed changes, the SQLite tables are rebuilt automatically on
    startup so upgrades appear immediately. With `TMDB_API_KEY` set,
    `POST /api/sync/tmdb` appends live TMDB trending titles; without one it is
