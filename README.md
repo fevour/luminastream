@@ -14,7 +14,7 @@ signal that continuously re-ranks your shelves.
 ## Quick Start
 
 ```bash
-git clone <your-repo-url> luminastream && cd luminastream
+git clone https://github.com/fevour/luminastream.git && cd luminastream
 pip install -r requirements.txt
 uvicorn backend.main:app --reload --port 8000
 ```
@@ -156,7 +156,7 @@ data/                      SQLite DB (auto-created, gitignored)
 
 ```bash
 # 1. Get the code
-git clone <your-repo-url> luminastream
+git clone https://github.com/fevour/luminastream.git
 cd luminastream
 
 # 2. (Recommended) create an isolated environment
