@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LuminaStream — AI Global Movie, Series &amp; YouTube Discovery</title>
+  <meta name="description" content="LuminaStream is an AI-first discovery app for global movies, web series, anime, documentaries, and YouTube series — powered by a local Scikit-learn taste engine.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='13' fill='%23134074'/%3E%3Cg fill='%238da9c4'%3E%3Crect x='9' y='14.6' width='12' height='3.4' rx='1.7'/%3E%3Crect x='9' y='22.3' width='15' height='3.4' rx='1.7'/%3E%3Crect x='9' y='30' width='10' height='3.4' rx='1.7'/%3E%3C/g%3E%3Cpath d='M25.5 15.5 40 24 25.5 32.5Z' fill='%23eef4ed'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap">
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <div id="ambient-glow" aria-hidden="true"></div>
+
+  <header class="topbar glass">
+    <a class="brand" href="/" aria-label="LuminaStream home">
+      <svg class="brand-mark" viewBox="0 0 48 48" aria-hidden="true">
+        <defs>
+          <linearGradient id="brand-grad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#134074"/>
+            <stop offset="1" stop-color="#0b2545"/>
+          </linearGradient>
+        </defs>
+        <rect width="48" height="48" rx="13" fill="url(#brand-grad)"/>
+        <g fill="#8da9c4">
+          <rect x="9" y="14.6" width="12" height="3.4" rx="1.7" opacity=".55"/>
+          <rect x="9" y="22.3" width="15" height="3.4" rx="1.7" opacity=".85"/>
+          <rect x="9" y="30" width="10" height="3.4" rx="1.7" opacity=".45"/>
+        </g>
+        <path d="M25.5 15.5 40 24 25.5 32.5Z" fill="#eef4ed"/>
+      </svg>
+      <span>Lumina<em>Stream</em></span>
+    </a>
+
+    <div class="segmented" id="platform-seg" role="group" aria-label="Filter by streaming platform">
+      <button type="button" class="seg-btn" data-platform="" aria-pressed="true">All</button>
+      <button type="button" class="seg-btn" data-platform="Netflix" aria-pressed="false">Netflix</button>
+      <button type="button" class="seg-btn" data-platform="Disney+" aria-pressed="false">Disney+</button>
+      <button type="button" class="seg-btn" data-platform="YouTube" aria-pressed="false">YouTube</button>
+      <button type="button" class="seg-btn" data-platform="Prime Video" aria-pressed="false">Prime Video</button>
+      <button type="button" class="seg-btn" data-platform="Crunchyroll" aria-pressed="false">Crunchyroll</button>
+    </div>
+
+    <div class="header-actions">
+      <div class="header-spacer">
+        <button type="button" class="brain-btn" id="brain-btn" aria-expanded="false" aria-controls="brain-popover">
+          <span class="dot" aria-hidden="true"></span> AI Brain
+        </button>
+
+        <div class="popover" id="brain-popover" role="dialog" aria-label="AI Brain — what LuminaStream has learned" hidden>
+          <h3>Your AI Brain</h3>
+          <p class="pop-sub" id="brain-summary">Learning passively from hovers, flips, and trailer clicks.</p>
+
+          <div class="meter-group">
+            <h4>Top inferred genres</h4>
+            <div id="brain-genres"><p class="pop-sub">No signals yet — explore a few cards.</p></div>
+          </div>
+
+          <div class="meter-group">
+            <h4>Top inferred moods</h4>
+            <div id="brain-moods"><p class="pop-sub">No signals yet — explore a few cards.</p></div>
+          </div>
+
+          <div class="popover-foot">
+            <span id="brain-count">0 signals</span>
+            <button type="button" class="btn btn-ghost" id="reset-memory-btn" style="padding:7px 12px;font-size:0.78rem">Reset AI Memory</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="page">
+    <!-- Hero spotlight -->
+    <section class="hero glass" id="hero" aria-label="Top AI recommendation">
+      <div class="hero-bg" id="hero-bg" aria-hidden="true"></div>
+      <div class="hero-scrim" aria-hidden="true"></div>
+      <div class="hero-inner">
+        <div class="hero-copy">
+          <p class="hero-eyebrow" id="hero-eyebrow">✦ Top AI pick for your current vibe</p>
+          <h1 class="hero-title" id="hero-title">Loading your next obsession…</h1>
+          <div class="hero-meta" id="hero-meta"></div>
+          <p class="hero-synopsis" id="hero-synopsis"></p>
+          <p class="hero-insight" id="hero-insight" hidden></p>
+
+          <div class="hero-actions">
+            <button type="button" class="btn btn-primary" id="hero-trailer">▶ Watch Trailer</button>
+            <button type="button" class="btn btn-ghost" id="hero-similar">More Like This</button>
+            <button type="button" class="btn btn-soft" id="surprise-btn">Surprise Me</button>
+          </div>
+
+          <!-- Combobox / autosuggest -->
+          <div class="combo">
+            <div class="combo-field">
+              <span class="combo-icon" aria-hidden="true">⌕</span>
+              <input id="vibe-input" type="text" role="combobox" autocomplete="off"
+                     aria-autocomplete="list" aria-expanded="false" aria-controls="combo-list"
+                     aria-label="Tell the AI your mood or vibe"
+                     placeholder="Tell AI your mood or vibe…">
+            </div>
+            <div class="combo-list" id="combo-list" role="listbox" aria-label="Mood and title suggestions" hidden></div>
+          </div>
+        </div>
+
+        <div class="hero-visual" aria-hidden="true">
+          <div class="hero-poster" id="hero-poster"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Mood tabs -->
+    <nav class="mood-tabs" id="mood-tabs" role="group" aria-label="Browse by mood">
+      <button type="button" class="tab" data-mood="" aria-pressed="true">All</button>
+      <button type="button" class="tab" data-mood="boredom-buster" aria-pressed="false">Bored</button>
+      <button type="button" class="tab" data-mood="pure-motivation" aria-pressed="false">Pure Motivation</button>
+      <button type="button" class="tab" data-mood="mind-bending" aria-pressed="false">Mind-Bending</button>
+      <button type="button" class="tab" data-mood="feel-good" aria-pressed="false">Feel-Good</button>
+      <button type="button" class="tab" data-mood="laugh-out-loud" aria-pressed="false">Comedy</button>
+      <button type="button" class="tab" data-mood="binge-worthy" aria-pressed="false">Binge-Worthy</button>
+      <button type="button" class="tab" data-mood="curious-learn" aria-pressed="false">Learn</button>
+      <button type="button" class="tab" data-mood="thrilling" aria-pressed="false">Adrenaline</button>
+    </nav>
+
+    <div class="shelf-toolbar">
+      <p class="shelf-toolbar-note">Shelf picks rotate every visit, and categories avoid repeating titles.</p>
+      <button type="button" class="btn btn-ghost btn-sm" id="shuffle-btn">↻ Shuffle shelves</button>
+    </div>
+
+    <div id="shelves" class="shelves" aria-live="polite"></div>
+
+    <footer class="footer">
+      <p>LuminaStream — well-lit AI discovery on Scikit-learn TF-IDF taste matching.<br>
+      Runs 100% offline; optional Gemini &amp; TMDB keys enrich it further.</p>
+    </footer>
+  </main>
+
+  <!-- Similarity drawer -->
+  <div class="drawer-scrim hidden" id="drawer-scrim" hidden></div>
+  <aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-label="Title details and similar recommendations" aria-hidden="true">
+    <div class="drawer-head">
+      <div>
+        <h3 id="drawer-title">Loading…</h3>
+        <p id="drawer-meta"></p>
+      </div>
+      <button type="button" class="icon-btn" id="drawer-close" aria-label="Close details">✕</button>
+    </div>
+    <div class="drawer-body" id="drawer-body"></div>
+  </aside>
+
+  <!-- Trailer modal -->
+  <div class="modal" id="trailer-modal" role="dialog" aria-modal="true" aria-label="Trailer player" hidden>
+    <div class="modal-scrim" data-close-modal></div>
+    <div class="modal-box">
+      <div class="modal-top">
+        <strong id="modal-title">Trailer</strong>
+        <button type="button" class="icon-btn" id="modal-close" aria-label="Close trailer">✕</button>
+      </div>
+      <div class="modal-video">
+        <iframe id="trailer-frame" title="Trailer" allow="accelerometer; autoplay; clipboard-write; encrypted-media; picture-in-picture" allowfullscreen></iframe>
+        <div class="modal-fallback-panel" id="modal-fallback-panel" hidden>
+          <span class="mfp-ico" aria-hidden="true">▶</span>
+          <strong>Inline preview isn't available for this title</strong>
+          <p>LuminaStream seeds trailer links as YouTube search for titles without a verified video ID, so play it on YouTube instead.</p>
+          <a class="btn btn-primary" id="panel-link" href="#" target="_blank" rel="noopener noreferrer">Play trailer on YouTube ↗</a>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <span>If playback is restricted here,</span>
+        <a id="modal-fallback" href="#" target="_blank" rel="noopener noreferrer">open on YouTube ↗</a>
+        <span>· Your trailer clicks train the AI.</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-stack" id="toast-stack" role="status" aria-live="polite"></div>
+
+  <script type="module" src="/static/app.js"></script>
+</body>
+</html>
