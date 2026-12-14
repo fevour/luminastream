@@ -476,7 +476,7 @@ async function loadDiscover() {
     if (state.platform) labelParts.push(`on ${state.platform}`);
     els.shelves.innerHTML = carouselHTML({
       title: `Discover: ${labelParts.join(" · ")}`,
-      subtitle: `${results.length} title(s) ranked by your taste vector and mood similarity.`,
+      subtitle: `${results.length} title${results.length === 1 ? "" : "s"}`,
       items: results,
     });
     setSpotlight(results[0]);

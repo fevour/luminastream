@@ -173,33 +173,30 @@ select:focus-visible,
 }
 .brand:hover .brand-mark { transform: rotate(-4deg) scale(1.04); }
 
-/* Segmented platform control */
+/* Segmented platform control — 3 x 2 grid so every platform is visible */
 .segmented {
-  display: inline-flex;
-  align-items: center;
-  gap: 2px;
-  padding: 4px;
-  border-radius: 999px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  padding: 5px;
+  border-radius: 16px;
   background: var(--pewter-wash);
   border: 1px solid var(--border-glass);
-  overflow-x: auto;
-  scrollbar-width: none;
-  max-width: 100%;
 }
-.segmented::-webkit-scrollbar { display: none; }
 
 .seg-btn {
   appearance: none;
   border: 1px solid transparent;
   background: transparent;
   font: inherit;
-  font-size: 0.83rem;
+  font-size: 0.8rem;
   font-weight: 700;
   color: var(--text-muted);
-  padding: 7px 13px;
-  border-radius: 999px;
+  padding: 7px 8px;
+  border-radius: 10px;
   cursor: pointer;
   white-space: nowrap;
+  text-align: center;
   transition: background 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
 }
 .seg-btn:hover { color: var(--color-prussian-blue); background: rgba(255, 255, 255, 0.6); }
@@ -532,11 +529,10 @@ select:focus-visible,
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-end;
   gap: 10px;
   margin: 4px 2px 0;
 }
-.shelf-toolbar-note { margin: 0; color: var(--text-muted); font-size: 0.82rem; font-weight: 600; }
 
 .shelves { display: grid; grid-template-columns: minmax(0, 1fr); gap: 30px; margin-top: 14px; }
 .shelf, .carousel, .shelf-row { min-width: 0; }
@@ -1041,9 +1037,6 @@ select:focus-visible,
 
 @keyframes toast-in { from { opacity: 0; transform: translateY(10px) scale(0.98); } to { opacity: 1; transform: none; } }
 @keyframes toast-out { from { opacity: 1; } to { opacity: 0; transform: translateY(6px); } }
-
-/* ---------- Footer ---------- */
-.footer { margin-top: 46px; color: var(--text-muted); font-size: 0.82rem; text-align: center; line-height: 1.6; }
 
 /* ---------- Responsive ---------- */
 @media (max-width: 1020px) {
