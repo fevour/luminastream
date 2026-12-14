@@ -68,11 +68,12 @@ tints a soft aura behind the hero and the active card as you hover it.
 - **Hero spotlight** — the #1 AI pick with dynamic ambient backlighting, a
   combobox autosuggest ("Tell AI your mood or vibe…"), a **Surprise Me**
   button, and horizontal mood tabs (text-only labels).
-- **Carousel shelves** — the five AI-curated shelves with scroll buttons. Picks
-  rotate on every visit (`seed` query param): titles are shuffled within equal
-  match-% bands, and shelves avoid repeating titles already featured in an
-  earlier shelf, so the categories never look alike. The **Shuffle shelves**
-  button requests a fresh rotation on demand.
+- **Shelf grids** — the five AI-curated shelves (and any platform/mood filter
+  result) render as responsive card matrices: `repeat(auto-fill, minmax(168px, 1fr))`,
+  wrapping into as many rows as needed so you scroll down, never sideways.
+  Picks rotate on every visit (`seed` query param): titles are shuffled within
+  equal match-% bands, and shelves avoid repeating titles already featured in an
+  earlier shelf. The **Shuffle shelves** button requests a fresh rotation.
 - **3D tilt & flip cards** — `perspective: 1200px`; front shows the poster
   (real image when available, otherwise a generated navy/pewter geometric SVG
   poster), OTT badge, rating, and AI match %; the back flips onto a
@@ -157,8 +158,8 @@ backend/
     tmdb_sync.py           Optional TMDB trending sync
 frontend/
   index.html               Shell: header, AI Brain popover, hero, combobox, tabs, drawer, modal, toasts
-  styles.css               Oxford Navy & Mint Cream daylight system, glass, 3D tilt/flip, carousels, ambient glow
-  app.js                   ES6 module: shelves, carousels, combobox, drawer, signals, modal, brain meters, generated SVG posters
+  styles.css               Oxford Navy & Mint Cream daylight system, glass, 3D tilt/flip, shelf grids, ambient glow
+  app.js                   ES6 module: shelves, grids, combobox, drawer, signals, modal, brain meters, generated SVG posters
 tools/
   enrich_catalog.py        Build-time script: refreshes TVmaze posters/summaries (not used at runtime)
 data/                      SQLite DB (auto-created, gitignored)
@@ -251,8 +252,9 @@ You should see `ALL CHECKS PASSED`.
 8. **Check the AI Brain** — the header's **AI Brain** button opens live meters
    for your inferred genres and moods plus the signal count. **Reset AI Memory**
    clears everything (`DELETE /api/signals`).
-9. **Carousel controls** — use the ‹ › arrows on each shelf to scroll; the
-   arrows disable at the ends.
+9. **Layout** — every shelf is a responsive grid, so titles wrap into multiple
+   rows and you scroll the page vertically. Narrower windows automatically use
+   fewer columns.
 
 ## Optional API Keys (`.env`)
 

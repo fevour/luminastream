@@ -545,47 +545,19 @@ select:focus-visible,
 .carousel { position: relative; }
 
 .shelf-row {
-  display: flex;
-  gap: 18px;
-  overflow-x: auto;
-  padding: 6px 2px 18px;
-  scroll-snap-type: x mandatory;
-  scroll-behavior: smooth;
-  scrollbar-width: none;
-}
-.shelf-row::-webkit-scrollbar { display: none; }
-
-.car-btn {
-  position: absolute;
-  top: 50%;
-  transform: translateY(-60%);
-  z-index: 5;
-  width: 42px;
-  height: 42px;
-  border-radius: 50%;
-  border: 1px solid var(--border-glass);
-  background: rgba(255, 255, 255, 0.94);
-  color: var(--color-regal-navy);
-  font-size: 1.05rem;
-  font-weight: 800;
-  cursor: pointer;
   display: grid;
-  place-items: center;
-  box-shadow: var(--shadow-card);
-  transition: background 0.16s ease, transform 0.16s ease, opacity 0.16s ease;
+  grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
+  gap: 20px;
+  align-items: start;
+  padding: 6px 2px 18px;
 }
-.car-btn:hover { background: #fff; transform: translateY(-60%) scale(1.06); }
-.car-btn[disabled] { opacity: 0; pointer-events: none; }
-.car-prev { left: -14px; }
-.car-next { right: -14px; }
 
 /* ---------- 3D tilt + flip card ---------- */
 .card-scene {
-  flex: 0 0 auto;
-  width: 224px;
-  height: 352px;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 224 / 352;
   perspective: 1200px;
-  scroll-snap-align: start;
   outline-offset: 4px;
   cursor: pointer;
 }
@@ -691,7 +663,8 @@ select:focus-visible,
 
 .back-media {
   position: relative;
-  flex: 0 0 116px;
+  flex: 1 1 96px;
+  min-height: 64px;
   border-radius: 10px;
   overflow: hidden;
   background: linear-gradient(150deg, var(--color-prussian-blue), var(--color-pewter-blue));
@@ -753,10 +726,15 @@ select:focus-visible,
 .ai-badge strong { color: var(--color-pewter-blue); }
 
 /* ---------- Skeletons ---------- */
-.sk-row { display: flex; gap: 18px; overflow: hidden; padding: 6px 2px 18px; }
+.sk-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
+  gap: 20px;
+  padding: 6px 2px 18px;
+}
 .sk-card {
-  flex: 0 0 224px;
-  height: 352px;
+  width: 100%;
+  aspect-ratio: 224 / 352;
   border-radius: var(--radius-md);
   background: linear-gradient(100deg, rgba(255,255,255,0.55) 20%, rgba(255,255,255,0.92) 38%, rgba(255,255,255,0.55) 56%);
   background-size: 220% 100%;
@@ -1048,12 +1026,10 @@ select:focus-visible,
   .topbar { flex-wrap: wrap; }
   .header-actions { margin-left: 0; width: 100%; justify-content: flex-end; }
   .segmented { order: 3; width: 100%; }
-  .car-prev { left: -6px; }
-  .car-next { right: -6px; }
 }
 
 @media (max-width: 560px) {
-  .card-scene { width: 196px; height: 312px; }
+  .shelf-row { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 14px; }
   .brand { font-size: 1.1rem; }
   .btn { font-size: 0.86rem; padding: 10px 14px; }
   .hero { border-radius: var(--radius-lg); }

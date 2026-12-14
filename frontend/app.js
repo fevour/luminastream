@@ -1,5 +1,5 @@
 // LuminaStream frontend — Oxford Navy & Mint Cream daylight UI.
-// Renders AI shelves as carousels, 3D tilt/flip cards, a hero spotlight,
+// Renders AI shelves as responsive card grids, 3D tilt/flip cards, a hero spotlight,
 // a combobox vibe search, a similarity drawer, a trailer modal, an AI Brain
 // popover with live learning meters, toasts, skeletons, and empty states.
 // Passive signals (hover >800ms, flip, trailer_click, mood_select) are logged
@@ -320,11 +320,7 @@ function carouselHTML(shelf) {
       </div>
       <span class="shelf-count">${items.length} picks</span>
     </div>
-    <div class="carousel">
-      <button type="button" class="car-btn car-prev" data-dir="-1" aria-label="Scroll ${escapeHtml(shelf.title)} left" disabled>‹</button>
-      <div class="shelf-row" role="list">${items.map(cardHTML).join("")}</div>
-      <button type="button" class="car-btn car-next" data-dir="1" aria-label="Scroll ${escapeHtml(shelf.title)} right">›</button>
-    </div>
+    <div class="shelf-row" role="list">${items.map(cardHTML).join("")}</div>
   </section>`;
 }
 
@@ -431,7 +427,6 @@ async function loadShelves() {
     els.shelves.innerHTML = shelves.map(carouselHTML).join("");
     const spotlightShelf = shelves.find((s) => s.key === "ai_vibe") || shelves[0];
     if (spotlightShelf) setSpotlight(spotlightShelf.items[0]);
-    wireCarousels();
     notifyProfileDirty();
   } catch (err) {
     els.shelves.innerHTML = stateCard({
@@ -480,7 +475,6 @@ async function loadDiscover() {
       items: results,
     });
     setSpotlight(results[0]);
-    wireCarousels();
   } catch {
     els.shelves.innerHTML = stateCard({
       icon: "!",
@@ -497,37 +491,7 @@ function refresh() {
 }
 
 /* ---------------- Carousel scrolling ---------------- */
-function updateCarouselButtons() {
-  els.shelves.querySelectorAll(".carousel").forEach((carousel) => {
-    const row = carousel.querySelector(".shelf-row");
-    const prev = carousel.querySelector(".car-prev");
-    const next = carousel.querySelector(".car-next");
-    if (!row) return;
-    const max = row.scrollWidth - row.clientWidth - 2;
-    if (prev) prev.disabled = row.scrollLeft <= 2;
-    if (next) next.disabled = row.scrollLeft >= max;
-  });
-}
-
-function wireCarousels() {
-  els.shelves.querySelectorAll(".shelf-row").forEach((row) => {
-    if (row.dataset.wired) return;
-    row.dataset.wired = "1";
-    row.addEventListener("scroll", updateCarouselButtons, { passive: true });
-  });
-  updateCarouselButtons();
-}
-
-window.addEventListener("resize", updateCarouselButtons);
-
 els.shelves.addEventListener("click", (event) => {
-  const carBtn = event.target.closest(".car-btn");
-  if (carBtn) {
-    const row = carBtn.closest(".carousel")?.querySelector(".shelf-row");
-    if (row) row.scrollBy({ left: Number(carBtn.dataset.dir) * Math.round(row.clientWidth * 0.85), behavior: "smooth" });
-    return;
-  }
-
   const stateAction = event.target.closest("[data-state-action]");
   if (stateAction) {
     resetFilters();
