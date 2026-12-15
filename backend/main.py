@@ -29,7 +29,7 @@ from sqlalchemy.orm import Session
 
 from backend.database import BASE_DIR, get_db, init_db
 from backend.models import SIGNAL_WEIGHTS, Media, UserSignal
-from backend.services import llm_curator, ml_recommender, tmdb_sync
+from backend.services import catalog_ai, llm_curator, ml_recommender, tmdb_sync
 
 load_dotenv()
 
@@ -314,6 +314,19 @@ def create_signal(payload: SignalIn, db: Session = Depends(get_db)):
     db.commit()
     db.refresh(signal)
     return {"status": "ok", "signal": signal.to_dict(), "weights": SIGNAL_WEIGHTS}
+
+
+@app.post("/api/catalog/expand")
+def expand_catalog(
+    count: int = Query(default=12, ge=1, le=catalog_ai.MAX_BATCH),
+    db: Session = Depends(get_db),
+):
+    """Ask Gemini for new titles and insert the validated ones into the catalog.
+
+    Without GEMINI_API_KEY this returns 200 with status "skipped" and the
+    curated catalog is untouched.
+    """
+    return catalog_ai.expand_catalog(db, count=count)
 
 
 @app.post("/api/sync/tmdb")

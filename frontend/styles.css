@@ -279,6 +279,10 @@ select:focus-visible,
   transition: width 0.5s ease;
 }
 
+.grow-group { border-top: 1px solid var(--border-glass); padding-top: 12px; }
+.grow-group .btn { width: 100%; justify-content: center; margin-top: 4px; }
+.grow-group .pop-sub { margin-bottom: 8px; }
+
 .popover-foot {
   display: flex;
   align-items: center;

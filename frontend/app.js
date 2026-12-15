@@ -17,6 +17,8 @@ const els = {
   brainMoods: document.getElementById("brain-moods"),
   brainCount: document.getElementById("brain-count"),
   resetMemory: document.getElementById("reset-memory-btn"),
+  expandBtn: document.getElementById("expand-btn"),
+  growNote: document.getElementById("grow-note"),
   heroEyebrow: document.getElementById("hero-eyebrow"),
   heroTitle: document.getElementById("hero-title"),
   heroMeta: document.getElementById("hero-meta"),
@@ -998,8 +1000,56 @@ document.getElementById("shuffle-btn")?.addEventListener("click", () => {
   els.shelves.scrollIntoView({ behavior: "smooth", block: "start" });
 });
 
+/* ---------------- Gemini catalog expansion ---------------- */
+async function loadHealth() {
+  try {
+    const res = await fetch("/api/health");
+    if (!res.ok) return;
+    const data = await res.json();
+    if (els.expandBtn && els.growNote) {
+      els.expandBtn.hidden = !data.gemini_enabled;
+      els.growNote.textContent = data.gemini_enabled
+        ? "Let Gemini suggest new titles that aren't in the catalog yet."
+        : "Add GEMINI_API_KEY to .env to let Gemini grow the catalog.";
+    }
+  } catch {
+    /* health is best-effort */
+  }
+}
+
+els.expandBtn?.addEventListener("click", async () => {
+  const btn = els.expandBtn;
+  if (!btn || btn.disabled) return;
+  const label = btn.textContent;
+  btn.disabled = true;
+  btn.textContent = "Asking Gemini…";
+  els.growNote.textContent = "Gemini is curating new titles…";
+  try {
+    const res = await fetch("/api/catalog/expand?count=12", { method: "POST" });
+    const data = await res.json();
+    lastToastAt = 0;
+    if (data.status === "ok" && data.added?.length) {
+      const names = data.added;
+      toast(`Catalog grew by ${names.length} title${names.length === 1 ? "" : "s"} — fresh picks incoming.`, "✦");
+      els.growNote.textContent = `Added: ${names.slice(0, 4).join(", ")}${names.length > 4 ? "…" : ""}`;
+      await loadShelves();
+      loadProfile();
+    } else {
+      els.growNote.textContent = data.reason || "Gemini couldn't expand the catalog right now.";
+      toast(data.reason || "Catalog expansion unavailable.", "!");
+    }
+  } catch {
+    els.growNote.textContent = "Couldn't reach the catalog expansion service.";
+    toast("Couldn't reach the catalog expansion service.", "!");
+  } finally {
+    btn.disabled = false;
+    btn.textContent = label;
+  }
+});
+
 /* ---------------- Boot ---------------- */
 async function boot() {
+  loadHealth();
   await loadMoods();
   syncTabs();
   syncPlatform();

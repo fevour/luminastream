@@ -21,5 +21,6 @@ LuminaStream operates on a **three-layer autonomous intelligence pipeline** desi
 - **Zero-Key Fallback Mode:** When no API key is configured, an intelligent rule-and-similarity curator synthesizes contextual AI insights directly from the TF-IDF feature weights and mood tags so the UI remains 100% functional out of the box.
 
 ## 3. Layer 3: Global Catalog & Optional Live Sync (`backend/services/tmdb_sync.py`)
-- **Out-of-the-Box Seed (`backend/seed_data.py`):** Ships with 60+ curated global movies, OTT web series, and YouTube series across Netflix, Disney+, Prime Video, Crunchyroll, and YouTube.
+- **Out-of-the-Box Seed (`backend/seed_data.py`):** Ships with 218 curated global movies, web series, anime, documentaries, and YouTube series across Netflix, Disney+, Prime Video, Crunchyroll, Apple TV+, SonyLIV, and YouTube.
+- **Optional LLM Expansion (`backend/services/catalog_ai.py`):** With `GEMINI_API_KEY` set, `POST /api/catalog/expand` (or `tools/expand_catalog_llm.py`) asks `gemini-2.5-flash` for new real titles, validates/dedupes them, inserts them into SQLite, and appends them to `backend/catalog_generated.json`. Without a key it is a graceful no-op.
 - **Optional Live Expansion:** Adding `TMDB_API_KEY` to `.env` unlocks live synchronization with The Movie Database (TMDB) v3 API for real-time global trending releases and regional OTT watch-provider links.

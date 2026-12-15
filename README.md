@@ -3,7 +3,7 @@
 **AI-first global movie, web series, and YouTube discovery** — a bright, well-lit
 3D card-flip web app powered by a FastAPI backend, a Scikit-learn taste
 recommender, and an optional Gemini-powered AI curator. It runs **100% offline**
-out of the box on a pre-seeded catalog of 137 global titles across **12 AI mood
+out of the box on a curated catalog of 218 global titles across **12 AI mood
 categories**; API keys are optional enhancements, never requirements.
 
 Hover (or tap) any card to flip it in 3D: watch the trailer inline, read the
@@ -19,7 +19,7 @@ signal that continuously re-ranks your shelves.
 - **ML:** Scikit-learn (`TfidfVectorizer` + cosine similarity), NumPy, pandas
 - **Optional AI:** Google Gemini via `google-genai`; TMDB sync via `httpx`
 - **Frontend:** Vanilla HTML5, CSS3, and ES6 modules — no Node.js or build step
-- **Data:** 137-title global catalog (Python seed + JSON enrichment/editorial files); SQLite database auto-created on startup
+- **Data:** 218-title global catalog (Python seed + JSON enrichment/editorial/generated files); SQLite database auto-created on startup
 
 **Core features**
 
@@ -110,29 +110,39 @@ See [`AI_ARCHITECTURE.md`](AI_ARCHITECTURE.md) for the full specification.
    one-sentence insights. Without a key, a deterministic rule-and-similarity
    fallback synthesizes the same insights from each title's features — the UI
    is identical in structure and fully functional.
-3. **Global Catalog & Optional Live Sync** (`backend/seed_data.py`, `backend/services/tmdb_sync.py`)
-   137 pre-seeded titles (Hollywood, K-Dramas, anime, Indian cinema, European
-   thrillers, motivational documentaries, YouTube originals) across Netflix,
-   Disney+, Prime Video, Crunchyroll, and YouTube (plus a few Apple TV+ and
-   SonyLIV titles). The catalog is fingerprinted:
+3. **Global Catalog, LLM Expansion & Optional Live Sync**
+   (`backend/seed_data.py`, `backend/services/catalog_ai.py`, `backend/services/tmdb_sync.py`)
+   218 curated titles (106 movies, 56 web series, 21 anime, 18 documentaries,
+   17 YouTube series) across Hollywood, K-Dramas, Indian cinema, Japanese
+   animation, European and world cinema, on Netflix, Disney+, Prime Video,
+   Crunchyroll, Apple TV+, SonyLIV and YouTube. The catalog is fingerprinted:
    whenever the seed changes, the SQLite tables are rebuilt automatically on
-   startup so upgrades appear immediately. With `TMDB_API_KEY` set,
-   `POST /api/sync/tmdb` appends live TMDB trending titles; without one it is
-   a graceful no-op.
+   startup so upgrades appear immediately.
+   - **AI catalog expansion:** with `GEMINI_API_KEY` set, `POST /api/catalog/expand`
+     (or the **Expand with AI** button in the AI Brain popover, or
+     `py tools/expand_catalog_llm.py --count 12`) asks `gemini-2.5-flash` for new
+     real titles. Every suggestion is validated (dedupe against the catalog,
+     known media types / moods / platforms, sane year and rating), inserted into
+     SQLite, and saved to `backend/catalog_generated.json` so it survives rebuilds.
+     Without a key the endpoint returns `status: "skipped"` and the app keeps
+     working offline.
+   - With `TMDB_API_KEY` set, `POST /api/sync/tmdb` appends live TMDB trending
+     titles; without one it is a graceful no-op.
 
 ### Images & catalog enrichment
 
 - **Posters**: TMDB CDN paths in `seed_data.py` plus TVmaze posters in
   `backend/catalog_enrichment.json` (generated once by `tools/enrich_catalog.py`
   from the keyless public TVmaze API — 56 verified matches, with false
-  positives filtered out). 74 of 137 titles ship a real image URL.
+  positives filtered out). 74 of the 218 titles ship a real image URL.
 - **Generated posters**: every title without a verified image gets a
   deterministic, per-title SVG poster (geometric navy/prussian/pewter art with
   the real title, year, type, and genres), so no card is ever a blank tile.
 - **Long-form "about" text**: TVmaze official summaries for matched series and
   hand-written editorial blurbs in `backend/catalog_editorial.json` for the
-  rest — all 137 titles have an `about` paragraph (avg ~280 chars) shown in the
-  detail drawer and on the back of each card.
+  original 137 titles; the 81 later additions use their two-sentence synopsis.
+  All 218 titles have an `about` paragraph shown in the detail drawer and on the
+  back of each card.
 - **Match % calibration**: fit is relative to the best candidate for the same
   query (cosine ÷ top cosine, blended 78/22 with normalised rating) and mapped
   to 62–98%; ranking and the displayed percentage share one score, so order and
@@ -149,12 +159,14 @@ backend/
   main.py                  FastAPI app: routes, shelves assembly, static frontend
   database.py              SQLite engine/session; auto-creates, seeds & fingerprint-rebuilds data/luminastream.db
   models.py                Media + UserSignal + Meta models; signal weights
-  seed_data.py             137-title global catalog seed
+  seed_data.py             218-title global catalog seed (+ generated-title merge)
   catalog_enrichment.json  TVmaze posters + official summaries (generated by tools/enrich_catalog.py)
-  catalog_editorial.json   hand-written "about" text for the remaining titles
+  catalog_editorial.json   hand-written "about" text for the original titles
+  catalog_generated.json   LLM-generated titles (created on first AI expansion)
   services/
     ml_recommender.py      TF-IDF + cosine taste engine
     llm_curator.py         Gemini curator + zero-key fallback
+    catalog_ai.py          Gemini catalog expansion (validation, dedupe, persistence)
     tmdb_sync.py           Optional TMDB trending sync
 frontend/
   index.html               Shell: header, AI Brain popover, hero, combobox, tabs, drawer, modal, toasts
@@ -162,6 +174,7 @@ frontend/
   app.js                   ES6 module: shelves, grids, combobox, drawer, signals, modal, brain meters, generated SVG posters
 tools/
   enrich_catalog.py        Build-time script: refreshes TVmaze posters/summaries (not used at runtime)
+  expand_catalog_llm.py    CLI: ask Gemini for new titles and add them to the catalog
 data/                      SQLite DB (auto-created, gitignored)
 ```
 
@@ -251,7 +264,9 @@ You should see `ALL CHECKS PASSED`.
    **Shuffle shelves** to see the order adapt.
 8. **Check the AI Brain** — the header's **AI Brain** button opens live meters
    for your inferred genres and moods plus the signal count. **Reset AI Memory**
-   clears everything (`DELETE /api/signals`).
+   clears everything (`DELETE /api/signals`). With `GEMINI_API_KEY` configured,
+   the same popover shows **Expand with AI**: Gemini proposes new titles, they
+   are validated, added to the catalog, and the shelves refresh.
 9. **Layout** — every shelf is a responsive grid, so titles wrap into multiple
    rows and you scroll the page vertically. Narrower windows automatically use
    fewer columns.
@@ -267,11 +282,39 @@ GEMINI_API_KEY=
 TMDB_API_KEY=
 ```
 
-- `GEMINI_API_KEY` — enables `gemini-2.5-flash` shelf subtitles and insights.
+- `GEMINI_API_KEY` — enables `gemini-2.5-flash` shelf subtitles, insights, and
+  **AI catalog expansion** (`POST /api/catalog/expand`, the **Expand with AI**
+  button, or `py tools/expand_catalog_llm.py --count 12`).
 - `TMDB_API_KEY` — enables `POST /api/sync/tmdb` live trending sync.
 
 Never commit `.env`; it is gitignored. Keys are read at runtime via
 `python-dotenv` and are never hardcoded.
+
+### Grow the catalog with Gemini
+
+1. Add `GEMINI_API_KEY=your-key` to `.env` and restart the server.
+2. Open **AI Brain → Expand with AI** (asks for 12 titles), or run:
+
+   ```bash
+   py tools/expand_catalog_llm.py --count 24
+   ```
+
+   or call the API:
+
+   ```bash
+   curl -X POST "http://localhost:8000/api/catalog/expand?count=12"
+   ```
+
+Gemini returns candidates as strict JSON; LuminaStream then:
+
+- rejects duplicates of existing titles and malformed entries,
+- restricts `media_type`, `mood_tags` and `platforms` to the app's vocabulary,
+- clamps year/rating and attaches a palette glow colour + trailer search link,
+- inserts the accepted titles into SQLite and appends them to
+  `backend/catalog_generated.json` so they survive future catalog rebuilds.
+
+Candidates get generated SVG posters until real art is added. Without a key the
+endpoint answers `{"status": "skipped", ...}` and nothing changes.
 
 ## API
 
@@ -286,6 +329,7 @@ Never commit `.env`; it is gitignored. Keys are read at runtime via
 | `GET /api/profile` | Live passive-learning summary for the AI Brain meters |
 | `POST /api/signals` | Log a passive signal: `{"signal_type": "hover"\|"flip"\|"trailer_click"\|"mood_select", "media_id": 12, "mood": "mind-bending"}` |
 | `DELETE /api/signals` | Reset the AI memory (clears all learned signals) |
+| `POST /api/catalog/expand?count=12` | Ask Gemini for new titles, validate and add them (no-op `skipped` without a key) |
 | `POST /api/sync/tmdb` | Optional TMDB trending sync (no-op without a key) |
 
 ## Notes
