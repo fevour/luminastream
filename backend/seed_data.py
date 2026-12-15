@@ -41,7 +41,7 @@ _ROWS: list[tuple] = [
         "comfort-watch|feel-good|family",
         7.9,
         "#B8D8E8",
-        "/kgwjIb2JDHRhNk13lmS1Ekp1Qv6.jpg",
+        "",
     ),
     (
         "Inception",
@@ -634,7 +634,7 @@ _ROWS: list[tuple] = [
         "boredom-buster|thrilling|adventure",
         8.7,
         "#F4A261",
-        "/xUfRZdUBa8jxi8BK1aj001PPred.jpg",
+        "",
     ),
     (
         "Jujutsu Kaisen",

@@ -65,9 +65,13 @@ tints a soft aura behind the hero and the active card as you hover it.
   (All / Netflix / Disney+ / YouTube / Prime Video / Crunchyroll) and an
   **AI Brain** popover showing live passive-learning progress meters plus a
   **Reset AI Memory** action (`DELETE /api/signals`).
-- **Hero spotlight** — the #1 AI pick with dynamic ambient backlighting, a
-  combobox autosuggest ("Tell AI your mood or vibe…"), a **Surprise Me**
-  button, and horizontal mood tabs (text-only labels).
+- **Hero spotlight** — the current **AI Picked For Your Current Vibe** lead with
+  dynamic ambient backlighting, a combobox autosuggest ("Tell AI your mood or
+  vibe…"), a **Surprise Me** button, and horizontal mood tabs (text-only labels).
+  The lead is chosen at random from the top fresh candidates (ignoring match-%
+  order) and the previous lead is remembered in `localStorage`, so every tab
+  refresh shows a different top pick; the other 11 shelf items stay in match-%
+  order.
 - **Shelf grids** — the five AI-curated shelves (and any platform/mood filter
   result) render as responsive card matrices: `repeat(auto-fill, minmax(168px, 1fr))`,
   wrapping into as many rows as needed so you scroll down, never sideways.
@@ -134,7 +138,9 @@ See [`AI_ARCHITECTURE.md`](AI_ARCHITECTURE.md) for the full specification.
 - **Posters**: TMDB CDN paths in `seed_data.py` plus TVmaze posters in
   `backend/catalog_enrichment.json` (generated once by `tools/enrich_catalog.py`
   from the keyless public TVmaze API — 56 verified matches, with false
-  positives filtered out). 74 of the 218 titles ship a real image URL.
+  positives filtered out; refreshed for the expanded catalog). 98 of the 218
+  titles ship a verified real image URL (every URL checked for HTTP 200; two
+  dead links were removed), and the remaining 120 use generated SVG posters.
 - **Generated posters**: every title without a verified image gets a
   deterministic, per-title SVG poster (geometric navy/prussian/pewter art with
   the real title, year, type, and genres), so no card is ever a blank tile.
@@ -322,7 +328,7 @@ endpoint answers `{"status": "skipped", ...}` and nothing changes.
 | --- | --- |
 | `GET /` | Frontend (`frontend/index.html` + `/static/*`) |
 | `GET /health`, `GET /api/health` | Catalog/signal counts and which AI layers are active |
-| `GET /api/shelves?seed=N` | The five AI-curated shelves with match % and AI insights; `seed` rotates picks (default deterministic) |
+| `GET /api/shelves?seed=N&avoid=ID` | The five AI-curated shelves with match % and AI insights; `seed` rotates picks (default deterministic). The **AI Picked For Your Current Vibe** lead ignores match-% order and is drawn from the top 8 fresh candidates; `avoid` (the previous lead's id) guarantees a different title on the next refresh |
 | `GET /api/moods` | The 12 AI mood categories (key, label, description, glow) |
 | `GET /api/discover?mood=...&platform=...&strict=1&seed=N` | Mood/platform discovery, taste-ranked (strict = exact platform match, seed = shuffled ties) |
 | `GET /api/media/{id}` | Title detail: `about` text, match %, AI insight, and top 6 cosine-similar titles |

@@ -55,6 +55,15 @@ const state = {
   catalog: new Map(), // media id -> item (across all loaded shelves)
   comboActive: -1,
   comboOptions: [],
+  // Persisted so a full tab refresh also rotates "AI Picked For Your Current Vibe".
+  lastVibeLeadId: (() => {
+    try {
+      const saved = localStorage.getItem("lumina.vibeLeadId");
+      return saved ? Number(saved) : null;
+    } catch {
+      return null;
+    }
+  })(),
 };
 
 const DEFAULT_GLOW = "radial-gradient(760px 480px at 50% 10%, rgba(141, 169, 196, 0.40), transparent 70%)";
@@ -423,12 +432,27 @@ async function loadShelves() {
   els.shelves.innerHTML = skeletonHTML();
   els.heroTitle.textContent = "Finding your next watch…";
   try {
-    const data = await getJSON(`/api/shelves?seed=${freshSeed()}`);
+    const params = new URLSearchParams({ seed: String(freshSeed()) });
+    // Always rotate the "AI Picked For Your Current Vibe" lead: tell the server
+    // which title led last time so the next refresh shows a different one.
+    if (state.lastVibeLeadId != null) params.set("avoid", String(state.lastVibeLeadId));
+    const data = await getJSON(`/api/shelves?${params.toString()}`);
     const shelves = (data.shelves || []).filter((s) => (s.items || []).length);
     shelves.forEach((s) => cacheItems(s.items));
     els.shelves.innerHTML = shelves.map(carouselHTML).join("");
     const spotlightShelf = shelves.find((s) => s.key === "ai_vibe") || shelves[0];
-    if (spotlightShelf) setSpotlight(spotlightShelf.items[0]);
+    if (spotlightShelf) {
+      const lead = spotlightShelf.items[0];
+      if (lead && lead.id != null) {
+        state.lastVibeLeadId = Number(lead.id);
+        try {
+          localStorage.setItem("lumina.vibeLeadId", String(lead.id));
+        } catch {
+          /* storage unavailable: rotation still works within the session */
+        }
+      }
+      setSpotlight(lead);
+    }
     notifyProfileDirty();
   } catch (err) {
     els.shelves.innerHTML = stateCard({

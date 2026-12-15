@@ -154,11 +154,24 @@ def tmdb_sync_has_key() -> bool:
     return bool(os.getenv("TMDB_API_KEY"))
 
 
+LEAD_ROTATION_POOL = 8  # top fresh picks the AI-vibe lead can rotate through
+
+
 @app.get("/api/shelves")
-def shelves(seed: int | None = Query(default=None), db: Session = Depends(get_db)):
+def shelves(
+    seed: int | None = Query(default=None),
+    avoid: int | None = Query(default=None),
+    db: Session = Depends(get_db),
+):
     """AI-curated shelves. Pass `seed` for a fresh (but reproducible) shuffle:
     each page load gets a different rotation of top picks, and shelves avoid
-    repeating the same titles so the categories don't all look alike."""
+    repeating the same titles so the categories don't all look alike.
+
+    The lead of "AI Picked For Your Current Vibe" deliberately ignores match-%
+    order: it is drawn at random from the top fresh candidates so the spotlight
+    changes on every refresh. `avoid` (the previously shown lead id) guarantees
+    the next lead is a different title.
+    """
     chosen_seed = seed if seed is not None else 0
     rng = random.Random(chosen_seed)
     ranked = ml_recommender.rank_for_taste(db)
@@ -192,7 +205,7 @@ def shelves(seed: int | None = Query(default=None), db: Session = Depends(get_db
             _shelf(
                 "ai_vibe",
                 "AI Picked For Your Current Vibe",
-                _pick_shelf(ranked, 12, used, rng),
+                _ai_vibe_pick(ranked, used, rng, avoid),
             ),
             _shelf(
                 "blockbusters",
@@ -207,6 +220,23 @@ def shelves(seed: int | None = Query(default=None), db: Session = Depends(get_db
         ],
     }
     return result
+
+
+def _ai_vibe_pick(
+    ranked: list[dict], used: set[int], rng: random.Random, avoid: int | None
+) -> list[dict]:
+    """Random lead from the top fresh candidates, then 11 more matches by fit."""
+    fresh = [item for item in ranked if item["id"] not in used]
+    if avoid is not None and len(fresh) > 1:
+        fresh = [item for item in fresh if item["id"] != avoid]
+    lead_pool = fresh[:LEAD_ROTATION_POOL]
+    lead = rng.choice(lead_pool) if lead_pool else None
+    if lead is None:
+        return _pick_shelf(ranked, 12, used, rng)
+    used.add(lead["id"])
+    pool = [item for item in ranked if item["id"] != lead["id"]]
+    rest = _pick_shelf(pool, 11, used, rng)
+    return [lead] + rest
 
 
 @app.get("/api/discover")
